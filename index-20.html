@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Fit in … Keyboard – Musik Klasse 7</title>
+<style>
+  :root{--acc:#1f4e79;--soft:#e8f0f8;--ok:#2e9e5b;--bad:#c0392b;--hi:#ffd43b;--ink:#1d2430}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:#f6f8fb}
+  header{background:var(--acc);color:#fff;padding:10px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  header h1{font-size:1.15rem;margin:0;flex:1;min-width:180px}
+  header a{color:#fff;text-decoration:none;font-weight:600}
+  select,button{font:inherit}
+  .sound{background:#fff;color:var(--ink);border:0;border-radius:8px;padding:6px 8px}
+  main{max-width:980px;margin:0 auto;padding:16px}
+  section{display:none}
+  section.on{display:block}
+  h2{color:var(--acc);margin:.2em 0 .4em;font-size:1.35rem}
+  .card{background:#fff;border-radius:14px;padding:14px 16px;box-shadow:0 1px 4px rgba(0,0,0,.08);margin-bottom:14px}
+  .info{background:var(--soft);border-left:4px solid var(--acc)}
+  .menu{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+  .menu a{display:block;background:#fff;border-radius:14px;padding:14px;text-decoration:none;color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.08);border-top:5px solid var(--acc)}
+  .menu a b{display:block;color:var(--acc);margin-bottom:4px}
+  .btn{background:var(--acc);color:#fff;border:0;border-radius:10px;padding:9px 14px;cursor:pointer;margin:3px}
+  .btn.light{background:var(--soft);color:var(--acc)}
+  .btn:disabled{opacity:.4}
+  .choices{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+  .choices .btn{min-width:52px;font-size:1.15rem;font-weight:700}
+  .task{font-size:1.2rem;font-weight:600;margin:6px 0 10px}
+  .fb{min-height:1.6em;font-weight:600;margin:6px 0}
+  .fb.ok{color:var(--ok)} .fb.bad{color:var(--bad)}
+  .score{float:right;background:var(--soft);color:var(--acc);border-radius:20px;padding:3px 12px;font-weight:700}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  label.tg{display:inline-flex;gap:6px;align-items:center;background:var(--soft);padding:6px 10px;border-radius:10px;cursor:pointer}
+  /* Klaviatur */
+  .kb-wrap{overflow-x:auto;padding:4px 0 8px}
+  .kb{position:relative;height:180px;min-width:340px;user-select:none;-webkit-user-select:none;touch-action:none}
+  .w{position:absolute;top:0;height:100%;background:#fff;border:1.5px solid #222;border-radius:0 0 7px 7px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding-bottom:8px;cursor:pointer}
+  .b{position:absolute;top:0;height:60%;background:#111;border-radius:0 0 5px 5px;z-index:2;cursor:pointer;display:flex;justify-content:center;align-items:flex-end;padding-bottom:6px}
+  .w.down{background:#dbe7f5}.b.down{background:#3a5a80}
+  .w.hi{background:var(--hi)} .b.hi{background:#b8860b}
+  .w.ok{background:#b7ebc8}.w.bad{background:#f5b7b1}
+  .lab{font-weight:800;font-size:1.05rem;color:var(--acc);pointer-events:none}
+  .fing{position:absolute;top:44%;width:30px;height:30px;border-radius:50%;background:var(--bad);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:3}
+  .b .fing{top:auto;bottom:8px}
+  .seq{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0}
+  .seq span{min-width:38px;text-align:center;padding:4px 6px;border-radius:8px;background:#eef1f5;font-weight:700}
+  .seq span small{display:block;color:var(--bad);font-size:.8rem}
+  .seq span.done{background:#b7ebc8}.seq span.now{background:var(--hi)}
+  .rule{border-bottom:1px solid #eee;padding:8px 0}
+  .rule .ex{font-size:.92rem;color:#555;display:none;margin-top:4px}
+  footer{text-align:center;color:#888;font-size:.8rem;padding:20px}
+  .back{display:inline-block;margin-bottom:8px;color:var(--acc);text-decoration:none;font-weight:600}
+</style>
+</head>
+<body>
+<header>
+  <h1><a href="#start">🎹 Fit in … Keyboard</a> <small style="font-weight:400;opacity:.85">· Musik Kl. 7</small></h1>
+  <label>Klang:
+    <select id="sound" class="sound">
+      <option value="piano">Klavier</option>
+      <option value="cembalo">Cembalo</option>
+      <option value="orgel">Orgel</option>
+    </select>
+  </label>
+</header>
+<main>
+
+<!-- START -->
+<section id="start">
+  <div class="card info">
+    <b>So funktioniert's:</b> Tippe auf die Tasten oder klicke sie mit der Maus an. Am Computer kannst du auch die Tastatur benutzen:
+    <b>A S D F G H J K</b> = c d e f g a h c, <b>W E T Z U</b> = schwarze Tasten. Ton an? Dann kann's losgehen!
+  </div>
+  <div class="menu">
+    <a href="#klaviatur"><b>1 · Freies Spielen</b>Die Klaviatur kennenlernen, Namen ein- und ausblenden</a>
+    <a href="#tasten"><b>2 · Tasten finden</b>Finde die gesuchte Taste – so schnell du kannst</a>
+    <a href="#benennen"><b>3 · Tasten benennen</b>Wie heißt die markierte Taste?</a>
+    <a href="#finger"><b>4 · Fingernummern</b>Welcher Finger spielt in der Fünftonlage?</a>
+    <a href="#haenschen"><b>5 · Hänschen klein</b>Mit Fingersatz nachspielen – rechte und linke Hand</a>
+    <a href="#regeln"><b>6 · Regeln</b>Richtig oder falsch?</a>
+    <a href="#tonleiter"><b>7 · C-Dur-Tonleiter</b>Daumenuntersatz und Fingerübersatz üben</a>
+    <a href="#klang"><b>8 · Klänge des Barock</b>Klavier, Cembalo und Orgel vergleichen</a>
+  </div>
+</section>
+
+<!-- 1 FREI -->
+<section id="klaviatur">
+  <a class="back" href="#start">← Übersicht</a>
+  <h2>1 · Freies Spielen</h2>
+  <div class="card info">Die weißen Tasten heißen <b>Stammtöne</b>: <b>c d e f g a h</b>. Die schwarzen Tasten liegen in <b>Zweier-</b> und <b>Dreiergruppen</b>.
+    Das <b>c</b> liegt links neben der Zweiergruppe, das <b>f</b> links neben der Dreiergruppe.</div>
+  <div class="card">
+    <div class="row">
+      <label class="tg"><input type="checkbox" id="showNames" checked> Namen anzeigen</label>
+      <label class="tg"><input type="checkbox" id="engl"> englische Namen (h = B)</label>
+      <button class="btn light" id="showC">Alle c zeigen</button>
+      <button class="btn light" id="showF">Alle f zeigen</button>
+    </div>
+    <div class="kb-wrap"><div class="kb" id="kb1"></div></div>
+    <div class="fb" id="fb1">Gespielter Ton: –</div>
+  </div>
+</section>
+
+<!-- 2 TASTEN FINDEN -->
+<section id="tasten">
+  <a class="back" href="#start">← Übersicht</a>
+  <h2>2 · Tasten finden <span class="score" id="sc2">0 / 0</span></h2>
+  <div class="card">
+    <div class="task" id="t2">–</div>
+    <div class="kb-wrap"><div class="kb" id="kb2"></div></div>
+    <div class="fb" id="fb2"></div>
+    <button class="btn" id="new2">Neue Runde (10 Aufgaben)</button>
+  </div>
+</section>
+
+<!-- 3 BENENNEN -->
+<section id="benennen">
+  <a class="back" href="#start">← Übersicht</a>
+  <h2>3 · Tasten benennen <span class="score" id="sc3">0 / 0</span></h2>
+  <div class="card">
+    <div class="task">Wie heißt die <span style="background:var(--hi);padding:0 6px;border-radius:5px">gelbe</span> Taste?</div>
+    <div class="kb-wrap"><div class="kb" id="kb3"></div></div>
+    <div class="choices" id="ch3"></div>
+    <div class="fb" id="fb3"></div>
+    <button class="btn" id="new3">Neue Runde (10 Aufgaben)</button>
+  </div>
+</section>
+
+<!-- 4 FINGER -->
+<section id="finger">
+  <a class="back" href="#start">← Übersicht</a>
+  <h2>4 · Fingernummern <span class="score" id="sc4">0 / 0</span></h2>
+  <div class="card info"><b>1 = Daumen</b>, 2 = Zeigefinger, 3 = Mittelfinger, 4 = Ringfinger, <b>5 = kleiner Finger</b> – bei beiden Händen gleich.<br>
+    Fünftonlage c–g: <b>rechte Hand</b> c=1 … g=5 · <b>linke Hand</b> c=5 … g=1.</div>
+  <div class="card">
+    <div class="task" id="t4">–</div>
+    <div class="kb-wrap"><div class="kb" id="kb4"></div></div>
+    <div class="choices" id="ch4"></div>
+    <div class="fb" id="fb4"></div>
+    <button class="btn" id="new4">Neue Runde (10 Aufgaben)</button>
+  </div>
+</section>
+
+<!-- 5 HÄNSCHEN -->
+<section id="haenschen">
+  <a class="back" href="#start">← Übersicht</a>
+  <h2>5 · Hänschen klein</h2>
+  <div class="card">
+    <div class="row">
+      <label class="tg"><input type="radio" name="hand5" value="r" checked> rechte Hand</label>
+      <label class="tg"><input type="radio" name="hand5" value="l"> linke Hand</label>
+      <label class="tg"><input type="checkbox" id="help5" checked> Fingersatz zeigen</label>
+      <button class="btn light" id="play5">▶ Vorspielen</button>
+      <button class="btn light" id="reset5">↺ Von vorn</button>
+    </div>
+    <div class="seq" id="seq5"></div>
+    <div class="kb-wrap"><div class="kb" id="kb5"></div></div>
+    <div class="fb" id="fb5">Spiele die gelb markierte Taste mit dem angezeigten Finger.</div>
+  </div>
+</section>
+
+<!-- 6 REGELN -->
+<section id="regeln">
+  <a class="back" href="#start">← Übersicht</a>
+  <h2>6 · Regeln: richtig oder falsch? <span class="score" id="sc6">0 / 0</span></h2>
+  <div class="card" id="rules"></div>
+  <button class="btn" id="new6">Nochmal</button>
+</section>
+
+<!-- 7 TONLEITER -->
+<section id="tonleiter">
+  <a class="back" href="#start">← Übersicht</a>
+  <h2>7 · C-Dur-Tonleiter (rechte Hand)</h2>
+  <div class="card info">Aufwärts: 1-2-3, dann <b>Daumen unter</b> dem Mittelfinger durch (Daumenuntersatz), weiter 1-2-3-4-5.
+    Abwärts: 5-4-3-2-1, dann <b>Mittelfinger über</b> den Daumen (Fingerübersatz), weiter 3-2-1.</div>
+  <div class="card">
+    <div class="row">
+      <label class="tg"><input type="checkbox" id="help7" checked> Fingersatz zeigen</label>
+      <button class="btn light" id="play7">▶ Vorspielen</button>
+      <button class="btn light" id="reset7">↺ Von vorn</button>
+    </div>
+    <div class="seq" id="seq7"></div>
+    <div class="kb-wrap"><div class="kb" id="kb7"></div></div>
+    <div class="fb" id="fb7">Spiele die gelb markierte Taste.</div>
+  </div>
+</section>
+
+<!-- 8 KLANG -->
+<section id="klang">
+  <a class="back" href="#start">← Übersicht</a>
+  <h2>8 · Klänge des Barock</h2>
+  <div class="card info">Im <b>Barock</b> (ca. 1600–1750) spielte man vor allem <b>Cembalo</b> (Saiten werden angezupft) und <b>Orgel</b> (Luft strömt durch Pfeifen).
+    Um 1700 baute <b>Bartolomeo Cristofori</b> ein Instrument mit <b>Hämmern</b>, auf dem man leise (<i>piano</i>) und laut (<i>forte</i>) spielen konnte – den Vorläufer des Klaviers.
+    <br><small>Die Klänge hier sind elektronisch nachgebaut – sie klingen ähnlich, aber nicht genau wie die echten Instrumente.</small></div>
+  <div class="card">
+    <div class="row">
+      <button class="btn" data-snd="piano">Klavier</button>
+      <button class="btn" data-snd="cembalo">Cembalo</button>
+      <button class="btn" data-snd="orgel">Orgel</button>
+      <button class="btn light" id="play8">▶ Tonleiter mit diesem Klang</button>
+    </div>
+    <div class="kb-wrap"><div class="kb" id="kb8"></div></div>
+    <div class="fb" id="fb8">Aktueller Klang: Klavier. Halte bei der Orgel eine Taste gedrückt – was fällt dir auf?</div>
+  </div>
+  <div class="card">
+    <b>Hör genau hin – und prüfe dich selbst:</b>
+    <div class="rule">a) Welcher Klang verklingt am schnellsten? <button class="btn light" onclick="this.nextElementSibling.style.display='block'">Lösung</button><div class="ex">Das Cembalo – die angezupfte Saite klingt kurz und hell.</div></div>
+    <div class="rule">b) Welcher Ton klingt so lange, wie du die Taste gedrückt hältst? <button class="btn light" onclick="this.nextElementSibling.style.display='block'">Lösung</button><div class="ex">Die Orgel – solange Luft durch die Pfeife strömt, klingt der Ton.</div></div>
+    <div class="rule">c) Warum heißt das Klavier auch „Pianoforte“? <button class="btn light" onclick="this.nextElementSibling.style.display='block'">Lösung</button><div class="ex">Weil man je nach Anschlag leise (piano) und laut (forte) spielen kann.</div></div>
+  </div>
+</section>
+
+</main>
+<footer>Fit in … Keyboard · Musik Klasse 7</footer>
+
+<script>
+/* ---------- Audio ---------- */
+let AC = null, SOUND = 'piano';
+function ac(){ if(!AC){ AC = new (window.AudioContext||window.webkitAudioContext)(); } if(AC.state==='suspended') AC.resume(); return AC; }
+const freq = s => 261.6256 * Math.pow(2, s/12);   // s = Halbtöne über c1
+function noteOn(s, vel=0.9){
+  const a = ac(), t = a.currentTime, f = freq(s);
+  const out = a.createGain(); out.connect(a.destination);
+  const oscs = [];
+  const add = (type, mult, g) => { const o=a.createOscillator(), gg=a.createGain(); o.type=type; o.frequency.value=f*mult; gg.gain.value=g; o.connect(gg); gg.connect(out); o.start(t); oscs.push(o); return o; };
+  let rel = 0.25;
+  if(SOUND==='piano'){
+    add('triangle',1,0.55); add('sine',2,0.22); add('sine',3,0.08);
+    out.gain.setValueAtTime(0,t); out.gain.linearRampToValueAtTime(0.5*vel,t+0.006);
+    out.gain.exponentialRampToValueAtTime(0.001,t+2.2);
+  } else if(SOUND==='cembalo'){
+    const lp=a.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=4200; lp.connect(out);
+    [1,2.003].forEach((m,i)=>{const o=a.createOscillator(),gg=a.createGain();o.type='sawtooth';o.frequency.value=f*m;gg.gain.value=i?0.12:0.3;o.connect(gg);gg.connect(lp);o.start(t);oscs.push(o);});
+    out.gain.setValueAtTime(0,t); out.gain.linearRampToValueAtTime(0.42,t+0.002);
+    out.gain.exponentialRampToValueAtTime(0.12,t+0.12); out.gain.exponentialRampToValueAtTime(0.001,t+1.1);
+    rel = 0.12;
+  } else {
+    add('sine',1,0.4); add('sine',2,0.25); add('sine',3,0.12); add('sine',4,0.08);
+    out.gain.setValueAtTime(0,t); out.gain.linearRampToValueAtTime(0.32,t+0.04);
+    rel = 0.07;
+  }
+  return { off(){ const n=a.currentTime; out.gain.cancelScheduledValues(n); out.gain.setValueAtTime(Math.max(out.gain.value,0.0001),n);
+                  out.gain.exponentialRampToValueAtTime(0.0001,n+rel); oscs.forEach(o=>o.stop(n+rel+0.05)); } };
+}
+function blip(s, ms=420){ const n=noteOn(s); setTimeout(()=>n.off(), ms); }
+document.getElementById('sound').onchange = e => { SOUND = e.target.value; const f=document.getElementById('fb8'); if(f) f.textContent='Aktueller Klang: '+e.target.selectedOptions[0].text+'.'; };
+
+/* ---------- Klaviatur ---------- */
+const WN = ['c','d','e','f','g','a','h'], WS = [0,2,4,5,7,9,11];
+const BN = {1:'cis',3:'dis',6:'fis',8:'gis',10:'ais'};
+function nameOf(s, engl){ const p=((s%12)+12)%12, i=WS.indexOf(p); if(i<0) return BN[p]; const n=WN[i]; return engl&&n==='h'?'B':n; }
+function makeKB(el, opt={}){
+  const oct = opt.oct||2, nW = 7*oct+1, keys = {};
+  el.innerHTML='';
+  const wPct = 100/nW;
+  for(let i=0;i<nW;i++){
+    const s = 12*Math.floor(i/7)+WS[i%7];
+    const k = document.createElement('div'); k.className='w'; k.style.left=(i*wPct)+'%'; k.style.width=wPct+'%'; k.dataset.s=s;
+    k.innerHTML='<span class="lab"></span>'; el.appendChild(k); keys[s]=k;
+    if([0,1,3,4,5].includes(i%7) && i<nW-1){
+      const b=document.createElement('div'); b.className='b'; const bs=s+1;
+      b.style.left=((i+1)*wPct - wPct*0.31)+'%'; b.style.width=(wPct*0.62)+'%'; b.dataset.s=bs; el.appendChild(b); keys[bs]=b;
+    }
+  }
+  const held = new Map();
+  el.addEventListener('pointerdown', e=>{
+    const k=e.target.closest('.w,.b'); if(!k) return; e.preventDefault();
+    const s=+k.dataset.s; k.classList.add('down'); held.set(e.pointerId,{k,n:noteOn(s)});
+    opt.onPress && opt.onPress(s,k);
+  });
+  const up = e=>{ const h=held.get(e.pointerId); if(h){ h.k.classList.remove('down'); h.n.off(); held.delete(e.pointerId);} };
+  el.addEventListener('pointerup',up); el.addEventListener('pointercancel',up); el.addEventListener('pointerleave',up);
+  const api = {
+    keys, el,
+    labels(on, engl){ Object.entries(keys).forEach(([s,k])=>{ const l=k.querySelector('.lab'); if(l) l.textContent = on? nameOf(+s,engl):''; }); },
+    clear(){ Object.values(keys).forEach(k=>{ k.classList.remove('hi','ok','bad'); const f=k.querySelector('.fing'); if(f) f.remove(); }); },
+    hi(s, finger){ const k=keys[s]; if(!k) return; k.classList.add('hi'); if(finger){ const f=document.createElement('div'); f.className='fing'; f.textContent=finger; k.appendChild(f);} },
+    flash(s, cls){ const k=keys[s]; if(!k) return; k.classList.add(cls); setTimeout(()=>k.classList.remove(cls),450); },
+    press(s, ms=380){ const k=keys[s]; if(k){ k.classList.add('down'); setTimeout(()=>k.classList.remove('down'),ms);} blip(s,ms); }
+  };
+  return api;
+}
+let activeKB = null;
+const KMAP = {a:0,w:1,s:2,e:3,d:4,f:5,t:6,g:7,z:8,y:8,h:9,u:10,j:11,k:12,o:13,l:14,p:15};
+const kdown = {};
+document.addEventListener('keydown', e=>{ if(e.repeat||!activeKB) return; const s=KMAP[e.key.toLowerCase()]; if(s===undefined) return;
+  const k=activeKB.keys[s]; if(!k) return; k.classList.add('down'); kdown[e.key]={k,n:noteOn(s)}; activeKB._press && activeKB._press(s,k); });
+document.addEventListener('keyup', e=>{ const h=kdown[e.key]; if(h){ h.k.classList.remove('down'); h.n.off(); delete kdown[e.key]; } });
+function kb(id, onPress){ const k = makeKB(document.getElementById(id), {onPress}); k._press = onPress; return k; }
+const rnd = a => a[Math.floor(Math.random()*a.length)];
+const whiteS = n => { const r=[]; for(let i=0;i<15;i++) r.push(12*Math.floor(i/7)+WS[i%7]); return n?r.slice(0,n):r; };
+const sleep = ms => new Promise(r=>setTimeout(r,ms));
+
+/* 1 frei */
+const fb1 = document.getElementById('fb1');
+const K1 = kb('kb1', s=>{ fb1.textContent='Gespielter Ton: '+nameOf(s, engl.checked); });
+const showNames = document.getElementById('showNames'), engl = document.getElementById('engl');
+const upd1 = ()=>K1.labels(showNames.checked, engl.checked); showNames.onchange=upd1; engl.onchange=upd1; upd1();
+document.getElementById('showC').onclick=()=>{ K1.clear(); [0,12,24].forEach(s=>K1.hi(s)); fb1.textContent='Alle c: immer links neben der Zweiergruppe.'; setTimeout(()=>K1.clear(),2500); };
+document.getElementById('showF').onclick=()=>{ K1.clear(); [5,17].forEach(s=>K1.hi(s)); fb1.textContent='Alle f: immer links neben der Dreiergruppe.'; setTimeout(()=>K1.clear(),2500); };
+
+/* 2 tasten finden */
+let r2 = {n:0,ok:0,target:null,wait:false};
+const t2=document.getElementById('t2'), fb2=document.getElementById('fb2'), sc2=document.getElementById('sc2');
+const K2 = kb('kb2', s=>{
+  if(r2.target===null||r2.wait) return;
+  const n = nameOf(s);
+  if(n===r2.target){ r2.ok++; fb2.className='fb ok'; fb2.textContent='Richtig! Das ist ein '+n+'.'; K2.flash(s,'ok'); }
+  else { fb2.className='fb bad'; fb2.textContent='Leider falsch – das war '+(n.length>1?'eine schwarze Taste ('+n+')':'ein '+n)+'.'; K2.flash(s,'bad'); }
+  r2.n++; sc2.textContent=r2.ok+' / '+r2.n; r2.wait=true; setTimeout(next2, 900);
+});
+function next2(){ r2.wait=false; if(r2.n>=10){ t2.textContent='Fertig! Du hast '+r2.ok+' von 10 richtig.'; r2.target=null; return; }
+  r2.target=rnd(WN); t2.innerHTML='Tippe auf ein <b style="font-size:1.4em;color:var(--acc)">'+r2.target+'</b>'; }
+document.getElementById('new2').onclick=()=>{ r2={n:0,ok:0,target:null,wait:false}; sc2.textContent='0 / 0'; fb2.textContent=''; next2(); };
+
+/* 3 benennen */
+let r3={n:0,ok:0,s:null};
+const fb3=document.getElementById('fb3'), sc3=document.getElementById('sc3'), ch3=document.getElementById('ch3');
+const K3 = kb('kb3', ()=>{});
+WN.forEach(n=>{ const b=document.createElement('button'); b.className='btn'; b.textContent=n; b.onclick=()=>ans3(n); ch3.appendChild(b); });
+function next3(){ K3.clear(); if(r3.n>=10){ fb3.className='fb'; fb3.textContent='Fertig! Du hast '+r3.ok+' von 10 richtig.'; r3.s=null; return; }
+  let s; do{ s=rnd(whiteS()); }while(s===r3.s); r3.s=s; K3.hi(s); K3.press(s); }
+function ans3(n){ if(r3.s===null) return; const c=nameOf(r3.s);
+  if(n===c){ r3.ok++; fb3.className='fb ok'; fb3.textContent='Richtig: '+c; } else { fb3.className='fb bad'; fb3.textContent='Nicht ganz – richtig ist '+c+'.'; }
+  r3.n++; sc3.textContent=r3.ok+' / '+r3.n; r3.s=null; setTimeout(next3,900); }
+document.getElementById('new3').onclick=()=>{ r3={n:0,ok:0,s:null}; sc3.textContent='0 / 0'; fb3.textContent=''; next3(); };
+
+/* 4 finger */
+let r4={n:0,ok:0,q:null};
+const t4=document.getElementById('t4'), fb4=document.getElementById('fb4'), sc4=document.getElementById('sc4'), ch4=document.getElementById('ch4');
+const K4 = makeKB(document.getElementById('kb4'),{oct:1});
+const FING=['Daumen','Zeigefinger','Mittelfinger','Ringfinger','kleiner Finger'];
+[1,2,3,4,5].forEach(n=>{ const b=document.createElement('button'); b.className='btn'; b.textContent=n; b.onclick=()=>ans4(n); ch4.appendChild(b); });
+function next4(){ K4.clear(); if(r4.n>=10){ t4.textContent='Fertig! Du hast '+r4.ok+' von 10 richtig.'; r4.q=null; return; }
+  const i=Math.floor(Math.random()*5), hand=Math.random()<.5?'r':'l', s=WS[i];
+  r4.q={i,hand,s,f: hand==='r'? i+1 : 5-i};
+  t4.innerHTML='Fünftonlage c–g, <b>'+(hand==='r'?'rechte':'linke')+' Hand</b>: Mit welchem Finger spielst du das <b style="color:var(--acc)">'+WN[i]+'</b>?';
+  K4.hi(s); }
+function ans4(n){ const q=r4.q; if(!q) return;
+  if(n===q.f){ r4.ok++; fb4.className='fb ok'; fb4.textContent='Richtig: Finger '+q.f+' ('+FING[q.f-1]+').'; }
+  else { fb4.className='fb bad'; fb4.textContent='Leider nicht – richtig ist Finger '+q.f+' ('+FING[q.f-1]+').'; }
+  K4.clear(); K4.hi(q.s,q.f); K4.press(q.s); r4.n++; sc4.textContent=r4.ok+' / '+r4.n; r4.q=null; setTimeout(next4,1300); }
+document.getElementById('new4').onclick=()=>{ r4={n:0,ok:0,q:null}; sc4.textContent='0 / 0'; fb4.textContent=''; next4(); };
+
+/* Play-along (5 + 7) */
+function playAlong(cfg){
+  const st={i:0};
+  const seqEl=document.getElementById(cfg.seq), fb=document.getElementById(cfg.fb), help=document.getElementById(cfg.help);
+  const K = kb(cfg.kb, s=>{
+    const notes=cfg.notes(), fin=cfg.fingers();
+    if(st.i>=notes.length) return;
+    if(s===notes[st.i]){ K.flash(s,'ok'); st.i++; if(cfg.hint && cfg.hint(st.i)) fb.textContent=cfg.hint(st.i); else fb.textContent='Gut!'; fb.className='fb ok';
+      if(st.i>=notes.length){ fb.textContent='Super – geschafft! 🎉'; } }
+    else { K.flash(s,'bad'); fb.className='fb bad'; fb.textContent='Das war '+nameOf(s)+' – gesucht ist '+nameOf(notes[st.i])+'.'; }
+    draw();
+  });
+  function draw(){
+    const notes=cfg.notes(), fin=cfg.fingers();
+    seqEl.innerHTML = notes.map((s,j)=>'<span class="'+(j<st.i?'done':j===st.i?'now':'')+'">'+nameOf(s)+(help.checked?'<small>'+fin[j]+'</small>':'')+'</span>').join('');
+    K.clear(); if(st.i<notes.length) K.hi(notes[st.i], help.checked?fin[st.i]:null);
+  }
+  help.onchange=draw;
+  document.getElementById(cfg.reset).onclick=()=>{ st.i=0; fb.className='fb'; fb.textContent=cfg.start; draw(); };
+  document.getElementById(cfg.play).onclick=async()=>{ const notes=cfg.notes(), d=cfg.durs(), fin=cfg.fingers();
+    for(let j=0;j<notes.length;j++){ K.clear(); K.hi(notes[j], help.checked?fin[j]:null); K.press(notes[j], d[j]*cfg.beat*0.9); await sleep(d[j]*cfg.beat); }
+    draw(); };
+  return {draw, st, K};
+}
+const HK = [7,4,4,5,2,2,0,2,4,5,7,7,7], HKD=[1,1,2,1,1,2,1,1,1,1,1,1,2];
+const RH = {0:1,2:2,4:3,5:4,7:5}, LH={0:5,2:4,4:3,5:2,7:1};
+const hand5 = ()=>document.querySelector('input[name=hand5]:checked').value;
+const P5 = playAlong({kb:'kb5',seq:'seq5',fb:'fb5',help:'help5',reset:'reset5',play:'play5',beat:420,
+  start:'Spiele die gelb markierte Taste mit dem angezeigten Finger.',
+  notes:()=>HK, durs:()=>HKD, fingers:()=>HK.map(s=>(hand5()==='r'?RH:LH)[s])});
+document.querySelectorAll('input[name=hand5]').forEach(r=>r.onchange=()=>{ P5.st.i=0; P5.draw(); });
+
+const SC = [0,2,4,5,7,9,11,12,12,11,9,7,5,4,2,0], SCF=[1,2,3,1,2,3,4,5,5,4,3,2,1,3,2,1];
+const P7 = playAlong({kb:'kb7',seq:'seq7',fb:'fb7',help:'help7',reset:'reset7',play:'play7',beat:380,
+  start:'Spiele die gelb markierte Taste.', notes:()=>SC, durs:()=>SC.map(()=>1), fingers:()=>SCF,
+  hint:i=> i===3?'Achtung: Jetzt kommt der Daumenuntersatz – Daumen unter den Mittelfinger!': i===13?'Achtung: Fingerübersatz – Mittelfinger über den Daumen!':''});
+
+/* 6 Regeln */
+const RULES = [
+ ['Der Daumen hat bei beiden Händen die Nummer 1.',true,'Die Nummerierung ist bei beiden Händen gleich: Daumen = 1.'],
+ ['Bei der linken Hand hat der kleine Finger die Nummer 1.',false,'Auch links ist der Daumen die 1, der kleine Finger die 5.'],
+ ['Beim Spielen sind die Finger rund gewölbt – wie um einen kleinen Ball.',true,'Runde Finger sind beweglicher und treffen die Tasten sicherer.'],
+ ['Man spielt mit flachen, ausgestreckten Fingern.',false,'Flache Finger sind langsam und unsicher – die Finger bleiben rund.'],
+ ['In der Fünftonlage liegt auf jeder der fünf Tasten ein Finger.',true,'So braucht die Hand nicht zu springen.'],
+ ['Zwischen e und f liegt eine schwarze Taste.',false,'Zwischen e–f und h–c gibt es keine schwarze Taste.'],
+ ['Das c liegt immer links neben der Zweiergruppe der schwarzen Tasten.',true,'Daran findest du jedes c schnell.'],
+ ['Beim Daumenuntersatz wird der Daumen unter den anderen Fingern hindurchgeführt.',true,'So kommt man mit fünf Fingern weiter als fünf Töne.'],
+ ['Das Handgelenk hängt beim Spielen nach unten durch.',false,'Das Handgelenk ist locker, aber auf Höhe der Tasten.'],
+ ['Auf englischen Keyboards heißt unser h „B“.',true,'Im Englischen: C D E F G A B.'],
+];
+const rulesEl=document.getElementById('rules'), sc6=document.getElementById('sc6');
+function build6(){ let n=0,ok=0; rulesEl.innerHTML=''; sc6.textContent='0 / 0';
+  RULES.slice().sort(()=>Math.random()-.5).forEach(([t,v,ex])=>{
+    const d=document.createElement('div'); d.className='rule';
+    d.innerHTML='<div>'+t+'</div><div class="row"><button class="btn light">richtig</button><button class="btn light">falsch</button><span class="fb"></span></div><div class="ex">'+ex+'</div>';
+    const [br,bf]=d.querySelectorAll('button'), fb=d.querySelector('.fb');
+    const go=c=>{ br.disabled=bf.disabled=true; n++; if(c===v){ok++; fb.className='fb ok'; fb.textContent='✓ Richtig';} else {fb.className='fb bad'; fb.textContent='✗ Falsch';}
+      d.querySelector('.ex').style.display='block'; sc6.textContent=ok+' / '+n; };
+    br.onclick=()=>go(true); bf.onclick=()=>go(false); rulesEl.appendChild(d); }); }
+document.getElementById('new6').onclick=build6; build6();
+
+/* 8 Klang */
+const K8 = kb('kb8', ()=>{}); K8.labels(true);
+document.querySelectorAll('[data-snd]').forEach(b=>b.onclick=()=>{ SOUND=b.dataset.snd; document.getElementById('sound').value=SOUND;
+  document.getElementById('fb8').textContent='Aktueller Klang: '+b.textContent+'.'; K8.press(0,700); });
+document.getElementById('play8').onclick=async()=>{ for(const s of [0,2,4,5,7,9,11,12]){ K8.press(s,330); await sleep(360);} };
+
+/* ---------- Navigation ---------- */
+const KBS = {klaviatur:K1,tasten:K2,benennen:K3,haenschen:null,tonleiter:null,klang:K8};
+function route(){
+  const id = (location.hash||'#start').slice(1);
+  const sec = document.getElementById(id) || document.getElementById('start');
+  document.querySelectorAll('section').forEach(s=>s.classList.toggle('on', s===sec));
+  activeKB = {klaviatur:K1,tasten:K2,benennen:K3,klang:K8}[sec.id] || null;
+  if(sec.id==='haenschen'){ activeKB = P5.K; P5.draw(); }
+  if(sec.id==='tonleiter'){ activeKB = P7.K; P7.draw(); }
+  if(sec.id==='tasten' && r2.target===null && r2.n===0) document.getElementById('new2').click();
+  if(sec.id==='benennen' && r3.s===null && r3.n===0) document.getElementById('new3').click();
+  if(sec.id==='finger' && r4.q===null && r4.n===0) document.getElementById('new4').click();
+  window.scrollTo(0,0);
+}
+(function(){ const u=new URLSearchParams(location.search).get('u');
+  if(u && document.getElementById(u)){ history.replaceState(null,'',location.pathname+'#'+u); } })();
+window.addEventListener('hashchange', route); route();
+</script>
+</body>
+</html>
